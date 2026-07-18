@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>zoeluvsdami.forever</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400&display=swap');
+        
+        :root {
+            --primary: #ff69b4;
+            --accent: #ff1493;
+        }
+        
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a0033, #4b0082);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.5s;
+        }
+        
+        .background-hearts { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+        .heart { position:absolute; font-size:2.2rem; animation:float 18s linear infinite; opacity:0.25; }
+        @keyframes float { 0%{transform:translateY(100vh) rotate(0deg);} 100%{transform:translateY(-100vh) rotate(720deg);} }
+        
+        .container { position:relative; z-index:2; padding:2rem; text-align:center; }
+        
+        .lock-screen, .content-page {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 3rem 2rem;
+            border: 2px solid rgba(255,105,180,0.3);
+            max-width: 520px;
+            margin: 2rem auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        
+        h1 { font-family: 'Playfair Display', serif; font-size: 3.2rem; background: linear-gradient(to right, #ff69b4, #ffb6c1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            margin: 0.8rem 0;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,105,180,0.5);
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1rem;
+        }
+        
+        .message-area {
+            text-align:left;
+            background:rgba(255,255,255,0.08);
+            padding:1.8rem;
+            border-radius:20px;
+            min-height:220px;
+            margin:1.5rem 0;
+        }
+        
+        button {
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.05rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 0.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        button:hover { transform: scale(1.05); }
+        
+        .admin-btn { position:fixed; top:15px; right:15px; padding:0.5rem 1rem; font-size:0.85rem; background:rgba(255,255,255,0.2); z-index:100; }
+        .nav-btn { padding:0.7rem 1.4rem; font-size:0.95rem; }
+        
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 1.5rem 0;
+        }
+        .photo-slot {
+            width: 100%;
+            height: 140px;
+            border: 2px dashed rgba(255,105,180,0.5);
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+        .photo-slot img { width:100%; height:100%; object-fit:cover; }
+        
+        .controls {
+            margin: 1.5rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-hearts" id="hearts"></div>
+    
+    <!-- ADMIN BUTTON -->
+    <button class="admin-btn" onclick="toggleAdmin()">🔧 Edit Mode</button>
+
+    <!-- LOCK SCREEN -->
+    <div class="container" id="lockScreen">
+        <div class="lock-screen">
+            <span style="font-size:5.5rem; display:block; margin-bottom:1rem;">🔒</span>
+            <h1>hi dammy</h1>
+            <p id="lockSubtitle">enter the secret code to open my heart</p>
+            
+            <input type="password" id="passcode" placeholder="••••••" maxlength="20">
+            <button onclick="checkPasscode()">Unlock ❤️</button>
+            <div id="error" style="color:#ff6b6b; margin-top:1rem; min-height:1.5em;"></div>
+        </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="container content-page" id="contentPage" style="display:none;">
+        <div class="lock-screen">
+            <span style="font-size:4rem; display:block;">❤️</span>
+            <h1 id="mainTitle" contenteditable="true">zoeluvsdami.forever</h1>
+            
+            <!-- Navigation between pages -->
+            <div class="controls">
+                <button class="nav-btn" onclick="prevPage()">← Previous</button>
+                <span id="pageIndicator">Page 1 / 3</span>
+                <button class="nav-btn" onclick="nextPage()">Next →</button>
+            </div>
+            
+            <!-- Page 1 -->
+            <div id="page1" class="page">
+                <div id="mainMessage" contenteditable="true" class="message-area">
+                    Hey Dammy 💕<br><br>
+                    Welcome to our forever space. I made this just for you.
+                </div>
+                
+                <div class="photo-grid" id="photoGrid1">
+                    <!-- Photos will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Page 2 -->
+            <div id="page2" class="page" style="display:none;">
+                <div id="message2" contenteditable="true" class="message-area">
+                    Page 2 - More memories and thoughts for you...
+                </div>
+                <div class="photo-grid" id="photoGrid2"></div>
+            </div>
+            
+            <!-- Page 3 -->
+            <div id="page3" class="page" style="display:none;">
+                <div id="message3" contenteditable="true" class="message-area">
+                    Page 3 - I love you endlessly 💖
+                </div>
+                <div class="photo-grid" id="photoGrid3"></div>
+            </div>
+            
+            <div class="controls">
+                <button onclick="addPhoto()">📸 Add Photo</button>
+                <button onclick="toggleMusic()">🎵 Music</button>
+                <button onclick="toggleTheme()">🌙 Light / Dark</button>
+                <button onclick="saveAllChanges()">💾 Save Everything</button>
+            </div>
+            
+            <button onclick="goBackToLock()" style="background:rgba(255,255,255,0.2);">Lock Again</button>
+        </div>
+    </div>
+
+    <!-- Hidden Audio -->
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // ============== SETTINGS ==============
+        let currentPasscode = "dami123";   // ← Change your main PIN here
+        const ADMIN_PASS = "adminlove";    // ← Admin password
+        
+        let currentPage = 1;
+        let isDark = true;
+        let musicPlaying = false;
+        
+        const music = document.getElementById('bgMusic');
+        
+        // Load everything from localStorage
+        function loadAllData() {
+            // Title & messages
+            if (localStorage.getItem('title')) document.getElementById('mainTitle').innerHTML = localStorage.getItem('title');
+            if (localStorage.getItem('message1')) document.getElementById('mainMessage').innerHTML = localStorage.getItem('message1');
+            if (localStorage.getItem('message2')) document.getElementById('message2').innerHTML = localStorage.getItem('message2');
+            if (localStorage.getItem('message3')) document.getElementById('message3').innerHTML = localStorage.getItem('message3');
+            if (localStorage.getItem('subtitle')) document.getElementById('lockSubtitle').innerHTML = localStorage.getItem('subtitle');
+            
+            // Photos
+            for (let i = 1; i <= 3; i++) {
+                const photos = JSON.parse(localStorage.getItem(`photos${i}`) || '[]');
+                const grid = document.getElementById(`photoGrid${i}`);
+                grid.innerHTML = '';
+                photos.forEach(src => addPhotoToGrid(grid, src));
+            }
+        }
+        
+        function saveAllChanges() {
+            localStorage.setItem('title', document.getElementById('mainTitle').innerHTML);
+            localStorage.setItem('message1', document.getElementById('mainMessage').innerHTML);
+            localStorage.setItem('message2', document.getElementById('message2').innerHTML);
+            localStorage.setItem('message3', document.getElementById('message3').innerHTML);
+            localStorage.setItem('subtitle', document.getElementById('lockSubtitle').innerHTML);
+            
+            alert("💖 Everything saved! Your changes will stay even if you close the tab.");
+        }
+        
+        function checkPasscode() {
+            if (document.getElementById('passcode').value.trim() === currentPasscode) {
+                document.getElementById('lockScreen').style.display = 'none';
+                document.getElementById('contentPage').style.display = 'block';
+                showPage(1);
+            } else {
+                const err = document.getElementById('error');
+                err.textContent = "Wrong code 💔";
+                setTimeout(() => err.textContent = '', 2000);
+            }
+        }
+        
+        function toggleAdmin() {
+            const pass = prompt("Enter admin password:");
+            if (pass === ADMIN_PASS) {
+                alert("✅ Edit Mode ON\n\n• Click on any text to edit\n• Use buttons to add photos & more\n• Don't forget to click 'Save Everything'");
+            }
+        }
+        
+        // Page navigation
+        function showPage(page) {
+            currentPage = page;
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            document.getElementById(`page${page}`).style.display = 'block';
+            document.getElementById('pageIndicator').textContent = `Page ${page} / 3`;
+        }
+        
+        function nextPage() { if (currentPage < 3) showPage(currentPage + 1); }
+        function prevPage() { if (currentPage > 1) showPage(currentPage - 1); }
+        
+        // Photo handling
+        function addPhoto() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const grid = document.getElementById(`photoGrid${currentPage}`);
+                    addPhotoToGrid(grid, ev.target.result);
+                    savePhotos();
+                };
+                reader.readAsDataURL(file);
+            };
+            input.click();
+        }
+        
+        function addPhotoToGrid(grid, src) {
+            const div = document.createElement('div');
+            div.className = 'photo-slot';
+            div.innerHTML = `<img src="${src}" alt="memory">`;
+            div.onclick = () => {
+                if (confirm("Remove this photo?")) {
+                    div.remove();
+                    savePhotos();
+                }
+            };
+            grid.appendChild(div);
+        }
+        
+        function savePhotos() {
+            for (let i = 1; i <= 3; i++) {
+                const grid = document.getElementById(`photoGrid${i}`);
+                const srcs = Array.from(grid.querySelectorAll('img')).map(img => img.src);
+                localStorage.setItem(`photos${i}`, JSON.stringify(srcs));
+            }
+        }
+        
+        // Music
+        function toggleMusic() {
+            if (musicPlaying) {
+                music.pause();
+                musicPlaying = false;
+            } else {
+                music.play().catch(() => alert("Music started!"));
+                musicPlaying = true;
+            }
+        }
+        
+        // Theme toggle
+        function toggleTheme() {
+            isDark = !isDark;
+            if (!isDark) {
+                document.body.style.background = 'linear-gradient(135deg, #ffe4e1, #ffb6c1)';
+                document.querySelectorAll('.lock-screen, .content-page').forEach(el => {
+                    el.style.background = 'rgba(255,255,255,0.85)';
+                    el.style.color = '#333';
+                });
+            } else {
+                document.body.style.background = 'linear-gradient(135deg, #1a0033, #4b0082)';
+                document.querySelectorAll('.lock-screen, .content-page').forEach(el => {
+                    el.style.background = 'rgba(255,255,255,0.1)';
+                    el.style.color = 'white';
+                });
+            }
+        }
+        
+        function goBackToLock() {
+            document.getElementById('contentPage').style.display = 'none';
+            document.getElementById('lockScreen').style.display = 'block';
+            music.pause();
+            musicPlaying = false;
+        }
+        
+        // Floating hearts
+        function createHearts() {
+            const container = document.getElementById('hearts');
+            for (let i = 0; i < 45; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = ['❤️','💖','💗','💘'][Math.floor(Math.random()*4)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 20 + 12) + 's';
+                heart.style.animationDelay = '-' + Math.random() * 25 + 's';
+                container.appendChild(heart);
+            }
+        }
+        
+        // Init
+        window.onload = () => {
+            createHearts();
+            loadAllData();
+            
+            // Enter key support
+            document.getElementById('passcode').addEventListener('keypress', e => {
+                if (e.key === 'Enter') checkPasscode();
+            });
+        };
+    </script>
+</body>
+</html>
